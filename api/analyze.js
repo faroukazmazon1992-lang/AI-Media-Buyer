@@ -87,7 +87,7 @@ module.exports = async function handler(req, res) {
     try { if (new URL(origin).host !== host) return send(res, 403, { error: "origin_not_allowed" }); }
     catch { return send(res, 403, { error: "origin_not_allowed" }); }
   }
-  const authMatch = /^Bearer\\s+(.+)$/i.exec(String(req.headers.authorization || ""));
+  const authMatch = /^Bearer\s+(.+)$/i.exec(String(req.headers.authorization || ""));
   const supabaseUrl = process.env.SUPABASE_URL;
   const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
   const adminEmail = String(process.env.FB_ADMIN_EMAIL || "").trim().toLowerCase();
@@ -95,7 +95,7 @@ module.exports = async function handler(req, res) {
     return send(res, 401, { error: "unauthorized", message: "تسجيل الدخول بحساب الإدارة مطلوب." });
   }
   try {
-    const authResponse = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+    const authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
       headers: { apikey: publishableKey, Authorization: "Bearer " + authMatch[1] }
     });
     const authUser = authResponse.ok ? await authResponse.json() : null;
