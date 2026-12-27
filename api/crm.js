@@ -73,6 +73,27 @@ module.exports = async function handler(req, res) {
   if (body.next_action !== undefined && typeof body.next_action === "string" && body.next_action.length <= 1000) patch.next_action = body.next_action;
   if (body.follow_up_window !== undefined && typeof body.follow_up_window === "string" && body.follow_up_window.length <= 120) patch.follow_up_window = body.follow_up_window;
   if (body.needs_human_review !== undefined && typeof body.needs_human_review === "boolean") patch.needs_human_review = body.needs_human_review;
+  if (body.analysis && typeof body.analysis === "object" && !Array.isArray(body.analysis)) {
+    const a = body.analysis;
+    if (!ALLOWED_STAGES.includes(a.stage) || !ALLOWED_PRIORITY.includes(a.priority) ||
+        !ALLOWED_OBJECTIONS.includes(a.objection_type) || !ALLOWED_SENTIMENTS.includes(a.sentiment) ||
+        !Number.isInteger(a.purchase_readiness) || a.purchase_readiness < 0 || a.purchase_readiness > 100 ||
+        !a.extracted_entities || typeof a.extracted_entities !== "object" ||
+        !["name","phone","area_or_address","product_mentioned"].every(k => a.extracted_entities[k] === null || typeof a.extracted_entities[k] === "string") ||
+        !["intent","sales_angle","next_action","follow_up_window","targeting_signal"].every(k => typeof a[k] === "string") ||
+        typeof a.needs_human_review !== "boolean" || !Array.isArray(a.missing_context) ||
+        !a.missing_context.every(x => typeof x === "string")) {
+      return send(res, 400, { error: "invalid_analysis" });
+    }
+    Object.assign(patch, {
+      stage: a.stage, priority: a.priority, intent: a.intent,
+      purchase_readiness: a.purchase_readiness, objection_type: a.objection_type,
+      sentiment: a.sentiment, sales_angle: a.sales_angle, next_action: a.next_action,
+      follow_up_window: a.follow_up_window, targeting_signal: a.targeting_signal,
+      needs_human_review: a.needs_human_review, missing_context: a.missing_context,
+      ai_analysis: a, last_analyzed_at: new Date().toISOString()
+    });
+  }
   if (!Object.keys(patch).length) return send(res, 400, { error: "no_valid_fields" });
   patch.updated_at = new Date().toISOString();
   const response = await fetch(admin.url + "/rest/v1/fb_conversations?id=eq." + encodeURIComponent(body.id), {
