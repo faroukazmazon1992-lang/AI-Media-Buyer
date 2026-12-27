@@ -84,11 +84,28 @@ function validResult(x) {
     ["intent","next_action","follow_up_window","targeting_signal"].every(k => typeof x[k] === "string");
 }
 
+const rateBuckets = new Map();
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return send(res, 405, { error: "method_not_allowed" });
   }
+  const origin = req.headers.origin;
+  const host = req.headers.host;
+  if (origin && host) {
+    try { if (new URL(origin).host !== host) return send(res, 403, { error: "origin_not_allowed" }); }
+    catch { return send(res, 403, { error: "origin_not_allowed" }); }
+  }
+  const ip = String(req.headers["x-forwarded-for"] || (req.socket && req.socket.remoteAddress) || "unknown").split(",")[0].trim();
+  const now = Date.now();
+  const bucket = rateBuckets.get(ip) || { start: now, count: 0 };
+  if (now - bucket.start > 600000) { bucket.start = now; bucket.count = 0; }
+  bucket.count += 1;
+  rateBuckets.set(ip, bucket);
+  if (bucket.count > 20) return send(res, 429, { error: "rate_limited", message: "تم تجاوز عدد التحليلات المسموح مؤقتاً. حاول بعد 10 دقائق." });
+  if (rateBuckets.size > 5000) rateBuckets.clear();
+
   const key = process.env.OPENAI_API_KEY;
   if (!key) return send(res, 503, { error: "ai_not_configured", message: "أضف OPENAI_API_KEY في إعدادات Environment Variables على Vercel." });
 
@@ -96,7 +113,8 @@ module.exports = async function handler(req, res) {
   if (typeof body === "string") {
     try { body = JSON.parse(body); } catch { return send(res, 400, { error: "invalid_json" }); }
   }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return send(res, 400, { error: "invalid_body" });\n  if (Buffer.byteLength(JSON.stringify(body), "utf8") > 18000) return send(res, 413, { error: "request_too_large" });
+  if (!body || typeof body !== "object" || Array.isArray(body)) return send(res, 400, { error: "invalid_body" });
+  if (Buffer.byteLength(JSON.stringify(body), "utf8") > 18000) return send(res, 413, { error: "request_too_large" });
 
   const fields = ["message","history","customer","product","price","availability","pageContext"];
   const input = {};
