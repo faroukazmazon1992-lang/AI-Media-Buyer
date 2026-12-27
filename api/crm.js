@@ -39,7 +39,7 @@ module.exports = async function handler(req, res) {
 
   const headers = { apikey: admin.key, Authorization: "Bearer " + admin.key, "Content-Type": "application/json" };
   if (req.method === "GET") {
-    const query = "/rest/v1/fb_conversations?select=id,stage,priority,intent,purchase_readiness,objection_type,sentiment,sales_angle,next_action,follow_up_window,targeting_signal,needs_human_review,missing_context,last_message_at,contact:fb_contacts(display_name,phone,area_or_address),messages:fb_messages(message_text,sent_at,direction)&order=last_message_at.desc.nullslast&limit=200";
+    const query = "/rest/v1/fb_conversations?select=id,stage,priority,intent,purchase_readiness,objection_type,sentiment,ai_analysis,sales_angle,next_action,follow_up_window,targeting_signal,needs_human_review,missing_context,last_message_at,contact:fb_contacts(display_name,phone,area_or_address),messages:fb_messages(message_text,sent_at,direction)&order=last_message_at.desc.nullslast&limit=200";
     const response = await fetch(admin.url + query, { headers });
     const rows = await response.json().catch(() => []);
     if (!response.ok) return send(res, 502, { error: "database_read_failed", message: "تعذر قراءة سجل المحادثات من قاعدة البيانات." });
