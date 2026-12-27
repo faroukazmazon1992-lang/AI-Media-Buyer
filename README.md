@@ -48,3 +48,23 @@
 - استخراج بيانات التواصل الظاهرة فقط، واقتراح 3 ردود، وتحديد الإجراء ووقت المتابعة وإشارة الاستهداف.
 - إخراج JSON قابل للنسخ والتنزيل.
 - النسخة الحالية Prototype محلي بقواعد أولية؛ لا تتصل بـ Facebook ولا تستدعي نموذج AI خارجي، وتحتاج Backend آمن وتكامل نموذج AI قبل الاستخدام الإنتاجي.
+
+
+## FB Growth Hub — AI analyzer API (مرحلة الربط)
+- الواجهة: `fb-growth-hub/index.html`.
+- الخادم: `api/analyze.js` كـ Vercel Serverless Function.
+- يستدعي OpenAI من الخادم فقط ويستخدم Structured Outputs بمخطط JSON صارم؛ مفتاح API لا يظهر في المتصفح.
+- يحدّث الواجهة زرّان: تحليل AI عبر `/api/analyze`، وتحليل محلي تجريبي عند عدم إعداد الخادم.
+- حدود أولية: رفض الطلبات غير POST، حد أقصى لحجم البيانات والحقول، فحص Origin عند وجوده، وحد مؤقت للطلبات لكل عنوان IP داخل ذاكرة الدالة. حد IP داخل الذاكرة ليس بديلاً عن WAF/Rate Limiting دائم في الإنتاج.
+
+### إعداد النشر على Vercel
+1. استورد المستودع `faroukazmazon1992-lang/AI-Media-Buyer` إلى Vercel واترك Root Directory على جذر المستودع.
+2. من Project → Settings → Environment Variables أضف `OPENAI_API_KEY` كمفتاح سري.
+3. يمكن اختيار `OPENAI_MODEL`، والقيمة الافتراضية في الكود `gpt-6.3-astra`.
+4. أعد Deploy ثم افتح `/fb-growth-hub/index.html` واختبر زر «حلّل بالذكاء الاصطناعي الحقيقي».
+5. لا تضع مفتاح OpenAI في HTML أو GitHub أو متغيرات Frontend. استخدام API يخضع لفوترة OpenAI API منفصلة عن اشتراك ChatGPT.
+
+### ما لم يتم ربطه بعد
+- لا يوجد بعد تسجيل دخول أو قاعدة بيانات لحفظ العملاء والتحليلات.
+- لا يوجد ربط Meta OAuth / Graph API أو Webhooks؛ إعدادات Meta لا تُعد اتصالاً فعلياً.
+- قبل فتح endpoint للعامة، أضف حماية استخدام مستمرة (Vercel Firewall/Rate Limiting) ومصادقة للمستخدمين، ثم اختبر الخصوصية والاحتفاظ بالبيانات.
