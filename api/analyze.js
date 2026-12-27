@@ -40,7 +40,7 @@ const schema = {
   required: ["stage","intent","purchase_readiness","objection_type","sentiment","extracted_entities","suggested_replies","next_action","follow_up_window","targeting_signal","needs_human_review","missing_context"]
 };
 
-const SYSTEM_PROMPT = `أنت محلل محادثات مبيعات متخصص في صفحات Facebook المصرية، وتعمل لصالح فريق مبيعات متجر إلكتروني.
+const rateBuckets = new Map();\n\nconst SYSTEM_PROMPT = `أنت محلل محادثات مبيعات متخصص في صفحات Facebook المصرية، وتعمل لصالح فريق مبيعات متجر إلكتروني.
 حلل رسالة العميل وسياق المحادثة والبيانات المقدمة. أخرج كائن JSON واحداً فقط مطابقاً للمخطط، دون أي نص خارجه.
 التزم حرفياً بقيم stage وobjection_type وsentiment المسموحة.
 stage:
@@ -94,7 +94,7 @@ module.exports = async function handler(req, res) {
   if (typeof body === "string") {
     try { body = JSON.parse(body); } catch { return send(res, 400, { error: "invalid_json" }); }
   }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return send(res, 400, { error: "invalid_body" });
+  if (!body || typeof body !== "object" || Array.isArray(body)) return send(res, 400, { error: "invalid_body" });\n  if (Buffer.byteLength(JSON.stringify(body), "utf8") > 18000) return send(res, 413, { error: "request_too_large" });
 
   const fields = ["message","history","customer","product","price","availability","pageContext"];
   const input = {};
