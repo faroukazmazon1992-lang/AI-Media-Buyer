@@ -1,0 +1,6 @@
+{
+  "appId": "com.sakura.aimediabuyer",
+  "appName": "AI Media Buyer",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
