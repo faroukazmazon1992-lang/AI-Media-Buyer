@@ -49,10 +49,7 @@ Support_or_Complaint = شكوى أو مرتجع أو مشكلة في طلب سا
 استخرج فقط البيانات المكتوبة صراحة؛ لا تخمن اسماً أو هاتفاً أو عنواناً أو منطقة. لا تضع بيانات غير موجودة في السياق.
 لا تختلق سعراً أو خصماً أو مخزوناً أو سياسة شحن أو دفع أو ضمان أو مدة توصيل. إذا غابت معلومة لازمة، اجعل needs_human_review=true وأضفها إلى missing_context. لا تكتب أي رد للعميل.
 purchase_readiness عدد صحيح من 0 إلى 100 يعكس نية الشراء لا مجرد إيجابية اللغة. priority تكون high عند نية شراء أو شكوى عاجلة أو عميل قريب من القرار، medium عند اهتمام أو اعتراض قابل للمعالجة، low عند التفاعل الأولي أو غياب نية واضحة. sales_angle يصف مدخل القيمة الأنسب لفريق المبيعات في التواصل البشري ولا يكون رسالة جاهزة للعميل.
-اكتب الردود الثلاثة باللهجة المصرية الواضحة واللبقة:
-direct_reply يجيب عن السؤال ويقترح خطوة واحدة واضحة.
-objection_handler يعالج الاعتراض دون ضغط أو ادعاءات غير مثبتة.
-soft_followup متابعة خفيفة مناسبة للمرحلة.
+لا تنشئ أي ردود أو رسائل جاهزة للعميل؛ المخرجات تحليل داخلي فقط.
 next_action إجراء واحد محدد لفريق المبيعات.
 follow_up_window وقت مقترح واقعي، أو لا ينطبق عند عدم الحاجة.
 targeting_signal إشارة تسويقية عامة مفيدة لإعلانات أو إعادة الاستهداف، دون استنتاج صفات حساسة.
@@ -90,6 +87,25 @@ module.exports = async function handler(req, res) {
     try { if (new URL(origin).host !== host) return send(res, 403, { error: "origin_not_allowed" }); }
     catch { return send(res, 403, { error: "origin_not_allowed" }); }
   }
+  const authMatch = /^Bearer\\s+(.+)$/i.exec(String(req.headers.authorization || ""));
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const adminEmail = String(process.env.FB_ADMIN_EMAIL || "").trim().toLowerCase();
+  if (!authMatch || !supabaseUrl || !publishableKey || !adminEmail) {
+    return send(res, 401, { error: "unauthorized", message: "تسجيل الدخول بحساب الإدارة مطلوب." });
+  }
+  try {
+    const authResponse = await fetch(supabaseUrl.replace(/\\/$/, "") + "/auth/v1/user", {
+      headers: { apikey: publishableKey, Authorization: "Bearer " + authMatch[1] }
+    });
+    const authUser = authResponse.ok ? await authResponse.json() : null;
+    if (!authUser || String(authUser.email || "").toLowerCase() !== adminEmail) {
+      return send(res, 403, { error: "admin_only", message: "هذا الحساب غير مصرح له باستخدام المحلل." });
+    }
+  } catch {
+    return send(res, 503, { error: "auth_unavailable", message: "تعذر التحقق من جلسة الدخول." });
+  }
+
   const ip = String(req.headers["x-forwarded-for"] || (req.socket && req.socket.remoteAddress) || "unknown").split(",")[0].trim();
   const now = Date.now();
   const bucket = rateBuckets.get(ip) || { start: now, count: 0 };
