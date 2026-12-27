@@ -84,7 +84,7 @@ function validResult(x) {
     ["intent","next_action","follow_up_window","targeting_signal"].every(k => typeof x[k] === "string");
 }
 
-const rateBuckets = new Map();
+
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
