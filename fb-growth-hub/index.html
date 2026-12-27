@@ -60,11 +60,11 @@ async function analyzeAI(){
  try{
   const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok){const error=new Error(data.message||data.error||'تعذر تنفيذ التحليل.');error.status=response.status;throw error;}
+  if(!response.ok){const error=new Error(data.message||data.error||'تعذر تنفيذ التحليل.');error.code=data.error;error.status=response.status;throw error;}
   latest=data.result;$('output').textContent=JSON.stringify(latest,null,2);$('output').classList.remove('empty');$('copy').disabled=false;$('download').disabled=false;
   $('status').textContent='تم التحليل باستخدام نموذج AI عبر الخادم. النموذج: '+(data.model||'configured model');
  }catch(error){
-  $('status').textContent=error.status===404?'مسار API غير منشور على هذا الاستضافة. انشر المشروع على Vercel أولاً.':error.message==='ai_not_configured'?'لم يتم إعداد مفتاح OpenAI على Vercel.':('لم يكتمل التحليل: '+error.message+' — يمكنك استخدام التحليل التجريبي المحلي مؤقتاً.');
+  $('status').textContent=error.status===404?'مسار API غير منشور على هذا الاستضافة. انشر المشروع على Vercel أولاً.':error.code==='ai_not_configured'?'لم يتم إعداد مفتاح OpenAI على Vercel.':('لم يكتمل التحليل: '+error.message+' — يمكنك استخدام التحليل التجريبي المحلي مؤقتاً.');
  }finally{$('analyzeAI').disabled=false;$('analyzeAI').textContent='حلّل بالذكاء الاصطناعي الحقيقي'}
 }
 function analyze(){
@@ -117,6 +117,7 @@ function analyze(){
  latest=result;$('output').textContent=JSON.stringify(result,null,2);$('output').classList.remove('empty');$('copy').disabled=false;$('download').disabled=false;$('status').hidden=false;$('status').textContent='تم إنشاء التحليل. '+(needsReview?'توجد معلومات ناقصة أو حالة تتطلب مراجعة بشرية.':'لا توجد معلومة أساسية ناقصة وفق قواعد المعاينة.');
 }
 $('analyze').addEventListener('click',analyze);
+$('analyzeAI').addEventListener('click',analyzeAI);
 $('sample').addEventListener('click',()=>{$('message').value='المنتج ده بكام؟ وهل متاح توصيل للمعادي؟ أنا مهتمة أطلب لو السعر مناسب.';$('history').value='';$('customer').value='سارة محمد';$('product').value='Dr. Althea 345';$('price').value='250 جنيه';$('availability').value='متاح 10ml';$('pageContext').value='الشحن على العميل. يتم تأكيد التوفر قبل تسجيل الطلب.';analyze()});
 $('copy').addEventListener('click',async()=>{if(!latest)return;try{await navigator.clipboard.writeText(JSON.stringify(latest,null,2));$('status').textContent='تم نسخ JSON.'}catch(e){$('status').textContent='تعذر النسخ التلقائي؛ حدد النص وانسخه يدوياً.'}});
 $('download').addEventListener('click',()=>{if(!latest)return;const blob=new Blob([JSON.stringify(latest,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='fb-growth-hub-analysis.json';a.click();URL.revokeObjectURL(url)});
