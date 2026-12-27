@@ -27,7 +27,8 @@ main{max-width:1180px;margin:auto;padding:26px 16px 55px}.hero{margin-bottom:20p
 <div class="row"><div><label for="customer">اسم العميل (إن وجد)</label><input id="customer" placeholder="اسم العميل"></div><div><label for="product">المنتج المذكور</label><input id="product" placeholder="مثال: Dr. Althea 345"></div></div>
 <div class="row"><div><label for="price">السعر المعتمد (اختياري)</label><input id="price" placeholder="مثال: 250 جنيه"></div><div><label for="availability">التوفر / المقاس</label><input id="availability" placeholder="مثال: متاح 10ml"></div></div>
 <label for="pageContext">بيانات الصفحة وسياسات البيع (اختياري)</label><textarea id="pageContext" placeholder="مثال: الشحن على العميل، الدفع عند الاستلام متاح... اكتب السياسات المؤكدة فقط."></textarea>
-<button class="btn" id="analyze">حلّل المحادثة وأنشئ JSON</button>
+<button class="btn" id="analyzeAI">حلّل بالذكاء الاصطناعي الحقيقي</button>
+<button class="btn secondary" id="analyze">تحليل تجريبي محلي</button>
 <button class="btn secondary" id="sample">جرّب رسالة نموذجية</button>
 <div id="status" class="status" hidden></div>
 <p class="help">لا تخمّن الأسعار أو العناوين أو سياسات الشحن. عند غياب معلومة أساسية، سيُفعّل النظام مراجعة بشرية.</p>
@@ -51,6 +52,21 @@ main{max-width:1180px;margin:auto;padding:26px 16px 55px}.hero{margin-bottom:20p
 const $=id=>document.getElementById(id);
 let latest=null;
 const has=(s,words)=>words.some(w=>s.includes(w));
+async function analyzeAI(){
+ const message=$('message').value.trim();
+ if(!message){$('status').hidden=false;$('status').textContent='اكتب رسالة العميل أولاً.';return}
+ $('analyzeAI').disabled=true;$('analyzeAI').textContent='جاري التحليل...';$('status').hidden=false;$('status').textContent='جارٍ إرسال المحادثة إلى خادم التحليل الآمن...';
+ const payload={message,history:$('history').value,customer:$('customer').value,product:$('product').value,price:$('price').value,availability:$('availability').value,pageContext:$('pageContext').value};
+ try{
+  const response=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){const error=new Error(data.message||data.error||'تعذر تنفيذ التحليل.');error.status=response.status;throw error;}
+  latest=data.result;$('output').textContent=JSON.stringify(latest,null,2);$('output').classList.remove('empty');$('copy').disabled=false;$('download').disabled=false;
+  $('status').textContent='تم التحليل باستخدام نموذج AI عبر الخادم. النموذج: '+(data.model||'configured model');
+ }catch(error){
+  $('status').textContent=error.status===404?'مسار API غير منشور على هذا الاستضافة. انشر المشروع على Vercel أولاً.':error.message==='ai_not_configured'?'لم يتم إعداد مفتاح OpenAI على Vercel.':('لم يكتمل التحليل: '+error.message+' — يمكنك استخدام التحليل التجريبي المحلي مؤقتاً.');
+ }finally{$('analyzeAI').disabled=false;$('analyzeAI').textContent='حلّل بالذكاء الاصطناعي الحقيقي'}
+}
 function analyze(){
  const message=$('message').value.trim(),history=$('history').value.trim(),customer=$('customer').value.trim(),product=$('product').value.trim(),price=$('price').value.trim(),availability=$('availability').value.trim(),page=$('pageContext').value.trim();
  if(!message){$('status').hidden=false;$('status').textContent='اكتب رسالة العميل أولاً.';return}
