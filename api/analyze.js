@@ -40,7 +40,9 @@ const schema = {
   required: ["stage","intent","purchase_readiness","objection_type","sentiment","extracted_entities","suggested_replies","next_action","follow_up_window","targeting_signal","needs_human_review","missing_context"]
 };
 
-const rateBuckets = new Map();\n\nconst SYSTEM_PROMPT = `أنت محلل محادثات مبيعات متخصص في صفحات Facebook المصرية، وتعمل لصالح فريق مبيعات متجر إلكتروني.
+const rateBuckets = new Map();
+
+const SYSTEM_PROMPT = `أنت محلل محادثات مبيعات متخصص في صفحات Facebook المصرية، وتعمل لصالح فريق مبيعات متجر إلكتروني.
 حلل رسالة العميل وسياق المحادثة والبيانات المقدمة. أخرج كائن JSON واحداً فقط مطابقاً للمخطط، دون أي نص خارجه.
 التزم حرفياً بقيم stage وobjection_type وsentiment المسموحة.
 stage:
