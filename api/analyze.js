@@ -8,6 +8,7 @@ const schema = {
   additionalProperties: false,
   properties: {
     stage: { type: "string", enum: STAGES },
+    priority: { type: "string", enum: ["high","medium","low"] },
     intent: { type: "string" },
     purchase_readiness: { type: "integer" },
     objection_type: { type: "string", enum: OBJECTIONS },
@@ -22,28 +23,20 @@ const schema = {
       },
       required: ["name","phone","area_or_address","product_mentioned"]
     },
-    suggested_replies: {
-      type: "object", additionalProperties: false,
-      properties: {
-        direct_reply: { type: "string" },
-        objection_handler: { type: "string" },
-        soft_followup: { type: "string" }
-      },
-      required: ["direct_reply","objection_handler","soft_followup"]
-    },
+    sales_angle: { type: "string" },
     next_action: { type: "string" },
     follow_up_window: { type: "string" },
     targeting_signal: { type: "string" },
     needs_human_review: { type: "boolean" },
     missing_context: { type: "array", items: { type: "string" } }
   },
-  required: ["stage","intent","purchase_readiness","objection_type","sentiment","extracted_entities","suggested_replies","next_action","follow_up_window","targeting_signal","needs_human_review","missing_context"]
+  required: ["stage","priority","intent","purchase_readiness","objection_type","sentiment","extracted_entities","sales_angle","next_action","follow_up_window","targeting_signal","needs_human_review","missing_context"]
 };
 
 const rateBuckets = new Map();
 
 const SYSTEM_PROMPT = `أنت محلل محادثات مبيعات متخصص في صفحات Facebook المصرية، وتعمل لصالح فريق مبيعات متجر إلكتروني.
-حلل رسالة العميل وسياق المحادثة والبيانات المقدمة. أخرج كائن JSON واحداً فقط مطابقاً للمخطط، دون أي نص خارجه.
+حلل رسالة العميل وسياق المحادثة والبيانات المقدمة. أخرج كائن JSON واحداً فقط مطابقاً للمخطط، دون أي نص خارجه. لا تكتب ردوداً للعميل ولا تقترح صياغات ردود أو أزرار مراسلة.
 التزم حرفياً بقيم stage وobjection_type وsentiment المسموحة.
 stage:
 Lead = استفسار عام أو تفاعل أولي دون نية شراء واضحة.
@@ -55,7 +48,7 @@ Follow_up = توقف عن الرد ويحتاج متابعة.
 Support_or_Complaint = شكوى أو مرتجع أو مشكلة في طلب سابق.
 استخرج فقط البيانات المكتوبة صراحة؛ لا تخمن اسماً أو هاتفاً أو عنواناً أو منطقة. لا تضع بيانات غير موجودة في السياق.
 لا تختلق سعراً أو خصماً أو مخزوناً أو سياسة شحن أو دفع أو ضمان أو مدة توصيل. إذا غابت معلومة لازمة، اجعل needs_human_review=true وأضفها إلى missing_context، واكتب رداً يوضح أنك ستتحقق منها.
-purchase_readiness عدد صحيح من 0 إلى 100 يعكس نية الشراء لا مجرد إيجابية اللغة.
+purchase_readiness عدد صحيح من 0 إلى 100 يعكس نية الشراء لا مجرد إيجابية اللغة. priority تكون high عند نية شراء أو شكوى عاجلة أو عميل قريب من القرار، medium عند اهتمام أو اعتراض قابل للمعالجة، low عند التفاعل الأولي أو غياب نية واضحة. sales_angle يصف مدخل القيمة الأنسب لفريق المبيعات في التواصل البشري ولا يكون رسالة جاهزة للعميل.
 اكتب الردود الثلاثة باللهجة المصرية الواضحة واللبقة:
 direct_reply يجيب عن السؤال ويقترح خطوة واحدة واضحة.
 objection_handler يعالج الاعتراض دون ضغط أو ادعاءات غير مثبتة.
@@ -77,11 +70,11 @@ function validResult(x) {
   return x && STAGES.includes(x.stage) && OBJECTIONS.includes(x.objection_type) &&
     SENTIMENTS.includes(x.sentiment) && Number.isInteger(x.purchase_readiness) &&
     x.purchase_readiness >= 0 && x.purchase_readiness <= 100 &&
-    x.extracted_entities && x.suggested_replies &&
+    ["high","medium","low"].includes(x.priority) && x.extracted_entities &&
     ["name","phone","area_or_address","product_mentioned"].every(k => x.extracted_entities[k] === null || typeof x.extracted_entities[k] === "string") &&
-    ["direct_reply","objection_handler","soft_followup"].every(k => typeof x.suggested_replies[k] === "string") &&
+    typeof x.sales_angle === "string" &&
     typeof x.needs_human_review === "boolean" && Array.isArray(x.missing_context) &&
-    ["intent","next_action","follow_up_window","targeting_signal"].every(k => typeof x[k] === "string");
+    ["intent","sales_angle","next_action","follow_up_window","targeting_signal"].every(k => typeof x[k] === "string");
 }
 
 
