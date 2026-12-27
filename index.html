@@ -23,7 +23,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
 <main><div class="hero"><div><h2>حوّل أرقامك إلى قرارات تسويقية</h2><p>حلّل الربحية، جهّز الجمهور، واكتب إعلانات أقوى من لوحة واحدة.</p></div><span class="muted">نسخة أولية — لا تتصل بحسابات الإعلانات</span></div>
 <div class="notice">تنبيه: هذه النسخة تعمل بالكامل داخل المتصفح ولا ترسل بياناتك لأي خادم. نتائج الجمهور والنصوص اقتراحات أولية وليست بيانات فعلية من Meta أو TikTok.</div>
 <div class="nav">
-<button class="active" data-tab="overview">نظرة عامة</button><button data-tab="profit">حاسبة الربحية</button><button data-tab="audience">بناء الجمهور</button><button data-tab="copy">كاتب الإعلانات</button><button data-tab="spy">تحليل المنافسين</button>
+<button class="active" data-tab="overview">نظرة عامة</button><button data-tab="profit">حاسبة الربحية</button><button data-tab="audience">بناء الجمهور</button><button data-tab="copy">كاتب الإعلانات</button><button data-tab="spy">تحليل المنافسين</button><button data-tab="import">استيراد CSV</button>
 </div>
 <section id="overview" class="section active"><div class="grid">
 <div class="card span3 kpi"><small>أدوات النسخة الحالية</small><strong>4</strong><span class="muted">تحليل · تخطيط · كتابة</span></div>
@@ -38,10 +38,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
 <div class="card span6"><h3>نتيجة التحليل</h3><div id="profitResult" class="result">اضغط «احسب الربحية» لعرض الحد الأقصى لتكلفة اكتساب العميل وتوقعاتك.</div></div>
 <div class="card span12"><small class="muted">المعادلات: هامش المساهمة = سعر البيع − تكلفة المنتج − التجهيز − المصاريف. حد CPA النظري لا يستهلك أكثر من هامش المساهمة. الحد الآمن الافتراضي 70% منه، ويمكنك تعديل ذلك لاحقاً.</small></div>
 </div></section>
+<section id="import" class="section"><div class="grid">
+<div class="card span5"><h3>استيراد تقرير الحملة والطلبات</h3><p class="muted">ارفع ملف CSV يحتوي على صف واحد أو أكثر. سيجمع التطبيق الأرقام ويملأ الحاسبة تلقائياً.</p><label>ملف CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"><button class="btn secondary" onclick="downloadCsvTemplate()">تحميل قالب CSV</button><div class="result" id="csvStatus">لم يتم اختيار ملف بعد.</div></div>
+<div class="card span7"><h3>الأعمدة المطلوبة أو المدعومة</h3><div class="metric"><span><b>ad_spend</b><br><small>الإنفاق الإعلاني بالجنيه</small></span><span>إجمالي</span></div><div class="metric"><span><b>messages</b><br><small>عدد المحادثات</small></span><span>إجمالي</span></div><div class="metric"><span><b>confirmed_orders</b><br><small>الطلبات المؤكدة</small></span><span>إجمالي</span></div><div class="metric"><span><b>delivered_orders</b><br><small>الطلبات المُسلّمة فقط</small></span><span>إجمالي</span></div><div class="metric"><span><b>product_revenue</b><br><small>إيراد المنتجات المُسلّمة دون الشحن</small></span><span>جنيه</span></div><div class="metric"><span><b>product_cost</b><br><small>تكلفة المنتجات المُسلّمة</small></span><span>جنيه</span></div><p class="muted">يمكن استخدام أسماء عربية مقابلة. إذا كان الملف يحتوي على إجماليات وصفوف تفصيلية معاً، احذف صف الإجمالي لتجنب التكرار.</p></div>
+<div class="card span12"><h3>معاينة نتيجة الاستيراد</h3><div id="csvPreview" class="result">بعد اختيار الملف ستظهر هنا ملخص البيانات التي تم قراءتها.</div></div>
+</div></section>
 <section id="audience" class="section"><div class="grid"><div class="card span5"><h3>بيانات المنتج</h3><label>اسم المنتج ووصفه</label><textarea id="prodDesc" placeholder="مثال: سيروم عناية بالبشرة أصلي..."></textarea><div class="row"><div><label>السعر (جنيه)</label><input id="audPrice" type="number" value="350"></div><div><label>المنطقة</label><input id="area" value="المعادي، القاهرة"></div></div><label>هدف الحملة</label><select id="goal"><option>رسائل واتساب أو ماسنجر</option><option>مبيعات من الموقع</option><option>وعي وانتشار</option></select><button class="btn" onclick="buildAudience()">اقترح شرائح الجمهور</button></div><div class="card span7"><h3>شرائح مقترحة للاختبار</h3><div id="audResult" class="result">أدخل وصف المنتج والمنطقة ثم أنشئ الاقتراحات.</div></div></div></section>
 <section id="copy" class="section"><div class="grid"><div class="card span5"><h3>موجّه كتابة الإعلان</h3><label>المنتج</label><input id="copyProduct" placeholder="اسم المنتج"><label>الميزة الأساسية / المشكلة التي يحلها</label><textarea id="benefit" placeholder="ما الذي يميز المنتج؟ وما احتياج العميل؟"></textarea><div class="row"><div><label>السعر أو العرض</label><input id="offer" placeholder="مثلاً 350 جنيه"></div><div><label>الدعوة لاتخاذ إجراء</label><input id="cta" value="ابعتيلنا رسالة"></div></div><button class="btn" onclick="writeCopy()">اكتب 3 نسخ إعلانية</button></div><div class="card span7"><h3>مسودات الإعلانات</h3><div id="copyResult" class="result">املأ البيانات لإنشاء مسودات قابلة للتعديل والنسخ.</div></div></div></section>
 <section id="spy" class="section"><div class="grid"><div class="card span5"><h3>ورقة تحليل إعلان منافس</h3><label>رابط الصفحة أو الإعلان (للتوثيق)</label><input id="competitorUrl" placeholder="https://..."><label>وصف الإعلان أو نصه</label><textarea id="competitorText" placeholder="الصورة، العرض، الرسالة، التعليقات الظاهرة..."></textarea><label>تاريخ ملاحظة الإعلان</label><input id="seenDate" type="date"><button class="btn" onclick="analyzeSpy()">أنشئ تحليل SWOT مبدئي</button></div><div class="card span7"><h3>نتيجة التحليل</h3><div id="spyResult" class="result">لا نقوم بسحب إعلانات المنصات تلقائياً. أدخل ما تراه في الإعلان لننظم تحليله.</div></div></div></section>
-</main><footer>AI Media Buyer · Prototype 0.1 · بياناتك تبقى في متصفحك</footer>
+</main><footer>AI Media Buyer · Prototype 0.3 · بياناتك تبقى في متصفحك</footer>
 <script>
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab))}));
 const n=id=>Math.max(0,Number(document.getElementById(id).value)||0), money=x=>new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(x)+' ج.م';
@@ -72,6 +77,62 @@ document.getElementById('profitResult').innerHTML=
 '<div class="metric"><span>صافي نتيجة الطلبات بعد الإعلان</span><b class="'+(net>=0?'good':'bad')+'">'+fmt(net)+'</b></div>'+
 '<div class="metric"><span>طلبات تسليم للتعادل مع الإنفاق الإعلاني</span><b>'+(breakEven===null?'—':breakEven)+'</b></div>'+
 '<p class="muted">الحساب يعتمد على الطلبات المُسلّمة فقط. الشحن مستبعد من الإيراد والربح. أدخل إيراد المنتجات الفعلي إذا اختلف متوسط سعر البيع. لا تشمل النتيجة المصروفات الثابتة أو الضرائب ما لم تُدخل ضمن المصاريف الأخرى.</p>';
+}
+
+// CSV importer: local browser parsing only; no file upload to a server.
+document.getElementById('csvFile').addEventListener('change',handleCsvFile);
+function downloadCsvTemplate(){
+ const sample='ad_spend,messages,confirmed_orders,delivered_orders,product_revenue,product_cost\\n1000,120,35,22,12320,6000\\n';
+ const blob=new Blob(['\\uFEFF'+sample],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ai-media-buyer-template.csv';a.click();URL.revokeObjectURL(url);
+}
+function parseCsv(text){
+ const first=text.split(/\\r?\\n/,1)[0]||'',delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':(first.match(/\\t/g)||[]).length>(first.match(/,/g)||[]).length?'\\t':',';
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(ch===delimiter&&!quoted){row.push(cell);cell=''}else if((ch==='\\n'||ch==='\\r')&&!quoted){if(ch==='\\r'&&text[i+1]==='\\n')i++;row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell=''}else cell+=ch}
+ row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);return rows;
+}
+function normHeader(s){return String(s||'').trim().toLowerCase().replace(/[\\s\\-]+/g,'_').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي')}
+function numCell(v){let s=String(v??'').trim().replace(/[جنيهج.مEGP$٪%\\s]/gi,'').replace(/,/g,'');if(!s)return 0;const x=Number(s);return Number.isFinite(x)?x:0}
+function handleCsvFile(ev){
+ const file=ev.target.files&&ev.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const rows=parseCsv(String(reader.result||'').replace(/^\\uFEFF/,''));
+   if(rows.length<2)throw new Error('الملف فارغ أو لا يحتوي على صفوف بيانات.');
+   const heads=rows[0].map(normHeader);
+   const aliases={
+    ad_spend:['ad_spend','spend','amount_spent','الانفاق_الاعلاني','الانفاق','المبلغ_المنفق','مصروف_الاعلان'],
+    messages:['messages','messaging_conversations_started','conversations','المحادثات','الرسائل','عدد_المحادثات'],
+    confirmed_orders:['confirmed_orders','orders_confirmed','confirmed','الطلبات_المؤكدة','طلبات_مؤكدة'],
+    delivered_orders:['delivered_orders','orders_delivered','delivered','الطلبات_المسلمة','طلبات_تم_تسليمها'],
+    product_revenue:['product_revenue','revenue','sales','ايراد_المنتجات','مبيعات_المنتجات','قيمة_المنتجات_المسلمة'],
+    product_cost:['product_cost','cogs','cost_of_goods','تكلفة_المنتجات','تكلفة_البضاعة','تكلفة_المنتجات_المسلمة']
+   };
+   const indexes={};for(const key in aliases)indexes[key]=heads.findIndex(x=>aliases[key].includes(x));
+   const missing=Object.keys(indexes).filter(k=>indexes[k]===-1);
+   if(missing.length)throw new Error('الأعمدة التالية غير موجودة: '+missing.join(', ')+'. استخدم قالب CSV أو أسماء الأعمدة الموضحة.');
+   const totals={ad_spend:0,messages:0,confirmed_orders:0,delivered_orders:0,product_revenue:0,product_cost:0};
+   rows.slice(1).forEach(r=>Object.keys(totals).forEach(k=>totals[k]+=numCell(r[indexes[k]])));
+   if(totals.delivered_orders<0||totals.product_cost<0||totals.product_revenue<0)throw new Error('تأكد أن القيم غير سالبة.');
+   document.getElementById('budget').value=totals.ad_spend;
+   document.getElementById('messages').value=totals.messages;
+   document.getElementById('confirmed').value=totals.confirmed_orders;
+   document.getElementById('delivered').value=totals.delivered_orders;
+   document.getElementById('actualRevenue').value=totals.product_revenue;
+   if(totals.delivered_orders>0){
+    document.getElementById('cost').value=(totals.product_cost/totals.delivered_orders).toFixed(2);
+    document.getElementById('price').value=(totals.product_revenue/totals.delivered_orders).toFixed(2);
+   }
+   calcProfit();
+   document.getElementById('csvStatus').textContent='تم استيراد '+(rows.length-1)+' صف بنجاح. تم نقل الأرقام إلى حاسبة الربحية.';
+   document.getElementById('csvPreview').textContent=
+    'الإنفاق الإعلاني: '+money(totals.ad_spend)+'\\nالمحادثات: '+totals.messages+'\\nالطلبات المؤكدة: '+totals.confirmed_orders+'\\nالطلبات المُسلّمة: '+totals.delivered_orders+'\\nإيراد المنتجات المُسلّمة: '+money(totals.product_revenue)+'\\nتكلفة المنتجات المُسلّمة: '+money(totals.product_cost)+'\\nمتوسط تكلفة المنتج للطلب المُسلّم: '+(totals.delivered_orders?(totals.product_cost/totals.delivered_orders).toFixed(2):'—')+' جنيه';
+  }catch(err){document.getElementById('csvStatus').textContent='تعذر الاستيراد: '+err.message;document.getElementById('csvPreview').textContent='راجع أسماء الأعمدة والبيانات ثم جرّب مرة أخرى.'}
+ };
+ reader.onerror=()=>document.getElementById('csvStatus').textContent='حدث خطأ أثناء قراءة الملف.';
+ reader.readAsText(file,'UTF-8');
 }
 function buildAudience(){let p=document.getElementById('prodDesc').value.trim(),price=n('audPrice'),area=document.getElementById('area').value,goal=document.getElementById('goal').value;if(!p){alert('اكتب وصف المنتج أولاً');return}let sets=[['شريحة القيمة والجودة','اهتمامات مقترحة: العناية الشخصية، الجودة، العلامات الأصلية، التسوق الإلكتروني.','40%'],['شريحة مقارنة الأسعار','اهتمامات مقترحة: عروض التسوق، الخصومات، المتاجر الإلكترونية، مراجعات المنتجات.','35%'],['شريحة اكتشاف المنتج','اهتمامات مقترحة: محتوى صناع المحتوى في المجال، الروتين اليومي، المنتجات المشابهة.','25%']];document.getElementById('audResult').innerHTML='<p><b>المنتج:</b> '+esc(p)+'<br><b>المنطقة:</b> '+esc(area)+'<br><b>الهدف:</b> '+esc(goal)+'<br><b>السعر:</b> '+money(price)+'</p>'+sets.map(s=>'<div class="metric"><span><b>'+s[0]+'</b><br><small>'+s[1]+'</small></span><b class="good">'+s[2]+'</b></div>').join('')+'<p class="muted">ابدأ باختبار متساوٍ قدر الإمكان، ولا تعتبر الاهتمامات المتاحة مضمونة داخل مدير الإعلانات؛ راجع الخيارات الفعلية في حسابك.</p>'}
 function writeCopy(){let p=document.getElementById('copyProduct').value.trim(),b=document.getElementById('benefit').value.trim(),o=document.getElementById('offer').value.trim(),cta=document.getElementById('cta').value.trim()||'ابعتلنا رسالة';if(!p||!b){alert('اكتب اسم المنتج والميزة الأساسية');return}let variants=[['نسخة عاطفية','اختاري لنفسك عناية تستاهليها 💗 مع '+p+'، '+b+'. '+(o?'العرض: '+o+'. ':'')+cta+' دلوقتي.'],['نسخة حل مشكلة','بتدوري على اختيار مناسب؟ '+p+' ممكن يكون إضافة لروتينك. '+b+'. '+(o?'بسعر/عرض '+o+'. ':'')+cta+' وهنساعدك بالتفاصيل.'],['نسخة عرض مباشر','عرض '+p+' ✨ '+(o?o+' — ':'')+b+'. الكمية والتفاصيل حسب المتاح. '+cta+'.']];document.getElementById('copyResult').innerHTML=variants.map((v,i)=>'<div style="margin-bottom:14px"><b>'+v[0]+'</b><p>'+esc(v[1])+'</p><button class="btn secondary" onclick="copyText('+JSON.stringify(v[1]).replace(/</g,'\\u003c')+')">انسخ النص</button></div>').join('')+'<p class="muted">راجع الادعاءات والأسعار والتوافر قبل النشر.</p>'}
